@@ -1,0 +1,179 @@
+{
+ "stock": {
+  "n": 134,
+  "timing": {
+   "n_failed": 60,
+   "n_with_fall": 49,
+   "held_with_fall": 3,
+   "n_held": 74,
+   "fall_before_onset_frac": 0.63,
+   "lead_before_drop_s": 0.18
+  },
+  "A": {
+   "n": 67,
+   "fail_rate": 0.6,
+   "pad_force_t0_n": 3.93,
+   "drone|0.4": 0.708,
+   "fsr|0.4": 0.589,
+   "drone|0.8": 0.682,
+   "fsr|0.8": 0.721,
+   "drone|1.0": 0.712,
+   "fsr|1.0": 0.742,
+   "fsr|closing": 0.433,
+   "offset_auc": 0.63
+  },
+  "B": {
+   "n": 67,
+   "fail_rate": 0.3,
+   "pad_force_t0_n": 9.08,
+   "drone|0.4": 0.4,
+   "fsr|0.4": 0.441,
+   "drone|0.8": 0.869,
+   "fsr|0.8": 0.932,
+   "drone|1.0": 0.975,
+   "fsr|1.0": 0.992,
+   "fsr|closing": 0.621,
+   "offset_auc": 0.95
+  },
+  "params": {
+   "torque": 0.15,
+   "p_gain": 0.6
+  }
+ },
+ "torque_lo": {
+  "n": 36,
+  "timing": {
+   "n_failed": 29,
+   "n_with_fall": 24,
+   "held_with_fall": 2,
+   "n_held": 7,
+   "fall_before_onset_frac": 0.46,
+   "lead_before_drop_s": 0.158
+  },
+  "A": {
+   "n": 18,
+   "fail_rate": 0.78,
+   "pad_force_t0_n": 4.0,
+   "drone|0.4": 0.575,
+   "fsr|0.4": 0.25,
+   "drone|0.8": 0.8,
+   "fsr|0.8": 0.579,
+   "drone|1.0": 0.479,
+   "fsr|1.0": 0.609,
+   "fsr|closing": 0.275,
+   "offset_auc": 0.46
+  },
+  "B": {
+   "n": 18,
+   "fail_rate": 0.83,
+   "pad_force_t0_n": 6.41
+  },
+  "params": {
+   "torque": 0.105,
+   "p_gain": 0.6
+  },
+  "session": "20261127_234842_protocol"
+ },
+ "torque_hi": {
+  "n": 35,
+  "timing": {
+   "n_failed": 13,
+   "n_with_fall": 8,
+   "held_with_fall": 1,
+   "n_held": 22,
+   "fall_before_onset_frac": 0.75,
+   "lead_before_drop_s": 0.184
+  },
+  "A": {
+   "n": 17,
+   "fail_rate": 0.65,
+   "pad_force_t0_n": 3.92,
+   "drone|0.4": 0.714,
+   "fsr|0.4": 0.583,
+   "drone|0.8": 0.305,
+   "fsr|0.8": 0.398,
+   "drone|1.0": 0.342,
+   "fsr|1.0": 0.492,
+   "fsr|closing": 0.564,
+   "offset_auc": 0.85
+  },
+  "B": {
+   "n": 18,
+   "fail_rate": 0.11,
+   "pad_force_t0_n": 9.71
+  },
+  "params": {
+   "torque": 0.195,
+   "p_gain": 0.6
+  },
+  "session": "20261128_000916_protocol"
+ },
+ "stiff_lo": {
+  "n": 36,
+  "timing": {
+   "n_failed": 30,
+   "n_with_fall": 30,
+   "held_with_fall": 3,
+   "n_held": 6,
+   "fall_before_onset_frac": 0.67,
+   "lead_before_drop_s": 0.31
+  },
+  "A": {
+   "n": 18,
+   "fail_rate": 1.0,
+   "pad_force_t0_n": 2.91
+  },
+  "B": {
+   "n": 18,
+   "fail_rate": 0.67,
+   "pad_force_t0_n": 6.75,
+   "drone|0.4": 0.229,
+   "fsr|0.4": 0.303,
+   "drone|0.8": 0.306,
+   "fsr|0.8": 0.688,
+   "drone|1.0": 0.738,
+   "fsr|1.0": 0.894,
+   "fsr|closing": 0.494,
+   "offset_auc": 0.88
+  },
+  "params": {
+   "torque": 0.15,
+   "p_gain": 0.42
+  },
+  "session": "20261128_003553_protocol"
+ },
+ "stiff_hi": {
+  "n": 35,
+  "timing": {
+   "n_failed": 10,
+   "n_with_fall": 8,
+   "held_with_fall": 0,
+   "n_held": 25,
+   "fall_before_onset_frac": 0.38,
+   "lead_before_drop_s": 0.12
+  },
+  "A": {
+   "n": 17,
+   "fail_rate": 0.18,
+   "pad_force_t0_n": 5.04
+  },
+  "B": {
+   "n": 18,
+   "fail_rate": 0.39,
+   "pad_force_t0_n": 9.0,
+   "drone|0.4": 0.419,
+   "fsr|0.4": 0.377,
+   "drone|0.8": 0.539,
+   "fsr|0.8": 0.797,
+   "drone|1.0": 0.342,
+   "fsr|1.0": 0.931,
+   "fsr|closing": 0.445,
+   "offset_auc": 1.0
+  },
+  "params": {
+   "torque": 0.15,
+   "p_gain": 0.78
+  },
+  "session": "20261128_005637_protocol"
+ }
+}

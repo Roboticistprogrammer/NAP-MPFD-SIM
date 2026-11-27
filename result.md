@@ -442,3 +442,39 @@ Closing window: jaw A 0.55 / B 0.52. Servo error at t0: A 0.104 rad (failed) vs 
 1. The jaw angle behaves like the pad force: chance before 0.8 s within a scenario, then it detects the slip about as well as the FSR (A 0.70-0.72 at 0.8 s, B 0.92-0.94). It adds nothing on top of the FSR. A servo with position feedback would be a free substitute for the FSR as a slip detector, not an early warning.
 2. What decides the outcome in B (lift and shake) is the grasp offset, the lever arm along the cylinder axis, and neither the pad-force sum nor the jaw angle sees it before slip. This is the "where the object sits in the jaws" quantity from section 19: a sensor that resolves the grasp position along the object (two or more force elements per pad along the cylinder axis, or a camera) is the next candidate, not a better single FSR. The sim already has two pad collisions per jaw at y = +-4 mm (`pad_a`, `pad_b`), so this can be tested by logging them separately.
 3. Stability should be reported within B as stable_level (ordinal), not y_stable.
+
+## 21. Claw-parameter sensitivity (2026-11-28): torque limit and servo stiffness +-30 %
+
+Script `Grasp_ws/utility/claw_sensitivity.sh` (patches only the PX4-tree copy of the Armbot model, restores it after), analysis `ml/claw_sensitivity.py`, results `ml/results/claw_sensitivity.json`. One 40-trial session per variant at the tuned jaw commands (A -0.16, B 0.00 rad), seeds 301-304: `sim_data/20261127_234842` (torque 0.105 N m), `20261128_000916` (0.195), `20261128_003553` (stiffness 0.42 N m/rad), `20261128_005637` (0.78); stock = section 19 (0.15 N m, 0.6 N m/rad). 142 of 144 A/B trials valid (2 alignment failures), all 16 E controls empty.
+
+AUCs here are trained within each scenario (plain repeated stratified 5-fold), so the stock row differs a little from section 19; with about 18 trials per scenario per variant the SE is about 0.13, and cells with fewer than 4 trials in a class are left out (-).
+
+| Variant | Sc | Fail | Pad force t0 [N] | drone 0.4 s | FSR 0.4 s | drone 0.8 s | FSR 0.8 s | FSR 1.0 s | FSR closing | offset AUC |
+|---|---|---|---|---|---|---|---|---|---|---|
+| stock | A | 0.60 | 3.9 | 0.71 | 0.59 | 0.68 | 0.72 | 0.74 | 0.43 | 0.63 |
+| stock | B | 0.30 | 9.1 | 0.40 | 0.44 | 0.87 | 0.93 | 0.99 | 0.62 | 0.95 |
+| torque 0.105 | A | 0.78 | 4.0 | 0.57 | 0.25 | 0.80 | 0.58 | 0.61 | 0.28 | 0.46 |
+| torque 0.105 | B | 0.83 | 6.4 | - | - | - | - | - | - | - |
+| torque 0.195 | A | 0.65 | 3.9 | 0.71 | 0.58 | 0.30 | 0.40 | 0.49 | 0.56 | 0.85 |
+| torque 0.195 | B | 0.11 | 9.7 | - | - | - | - | - | - | - |
+| stiffness 0.42 | A | 1.00 | 2.9 | - | - | - | - | - | - | - |
+| stiffness 0.42 | B | 0.67 | 6.8 | 0.23 | 0.30 | 0.31 | 0.69 | 0.89 | 0.49 | 0.88 |
+| stiffness 0.78 | A | 0.18 | 5.0 | - | - | - | - | - | - | - |
+| stiffness 0.78 | B | 0.39 | 9.0 | 0.42 | 0.38 | 0.54 | 0.80 | 0.93 | 0.45 | 1.00 |
+
+Pad-force fall (20 % below its t0 value) in failed vs held grasps, and median lead before the drop:
+
+| Variant | failed with fall | held with fall | fall before 10 mm slip | lead before drop |
+|---|---|---|---|---|
+| stock | 49 / 60 | 3 / 74 | 63 % | 0.18 s |
+| torque 0.105 | 24 / 29 | 2 / 7 | 46 % | 0.16 s |
+| torque 0.195 | 8 / 13 | 1 / 22 | 75 % | 0.18 s |
+| stiffness 0.42 | 30 / 30 | 3 / 6 | 67 % | 0.31 s |
+| stiffness 0.78 | 8 / 10 | 0 / 25 | 38 % | 0.12 s |
+
+**Reading.**
+1. **The failure rates are not robust.** At the same jaw commands, +-30 % on the torque limit or the stiffness moves A from 18 % to 100 % failures and B from 11 % to 83 %. A (marginal squeeze) follows the stiffness, B (at the torque limit) follows the torque limit. The tuned commands are therefore specific to the guessed servo; the real claw needs its own tuning, and the stall torque at the jaw is the hardware number that matters most.
+2. **The slip detector is robust.** In every variant the pad force falls in most failed grasps (80-100 %) and in few held ones (0-3, except torque 0.105 with only 7 held), at about the slip onset, 0.12-0.31 s before the drop.
+3. **Still no early warning.** The FSR is at or below chance at 0.4 s and over the closing window in every variant that can be scored (0.25-0.62). The drone channels at 0.4 s in A (0.57-0.71) are not established: n = 17-18, SE 0.13, and section 19 gave 0.63 with pooled training.
+4. **The grasp offset still decides B** where B can be scored: offset AUC 0.88 (stiffness 0.42) and 1.00 (0.78), against 0.95 stock.
+5. **Not tested:** jaw geometry (length, pivot spacing) and the contact model; both are left for the real claw.
