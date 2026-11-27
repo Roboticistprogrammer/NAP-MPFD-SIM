@@ -405,3 +405,40 @@ FSR in the closing window only (before lift-off): A 0.47, B 0.53 (ideal sensor).
 
 **What this means.** On this claw, as with the force-controlled fingers, nothing measured on the drone or at the jaw pads predicts the outcome before the cylinder starts to move. A jaw-pad FSR does give the clearest and slightly earliest signal of a slip that has started (about 0.2 s before the drop), and it works with a cheap, imprecise sensor. Earlier warning would need a quantity that differs between secure and insecure grasps before slip, for example the object's position in the jaws (a sensor array along the jaw) or a deliberate probing motion.
 
+
+## 20. Servo claw follow-ups (2026-11-27): stability within B, jaw angle as an input
+
+Script `ml/claw_jaw_stable.py`, results `ml/results/claw_jaw_stable.json`, same four sessions as section 19 (134 valid A/B trials). Jaw angles come from the trial CSVs (`finger_l` / `finger_r`, rad), on the same 50 Hz grid as the dataset windows.
+
+**1. Stability within B.** Held A grasps reach shake level 0 (25) or 1 (2), so y_stable cannot be studied in A. Held B grasps (47): level 0 / 1 / 2 / 3 / 4 = 1 / 4 / 3 / 11 / 28, so y_stable (level >= 2) has only 5 negatives and binary AUCs are not trustworthy. The shake level is used as an ordinal target instead (ridge regression, 5-fold CV, Spearman between prediction and level, 10 repeats):
+
+| Input (held B grasps) | CV Spearman with stable_level |
+|---|---|
+| actual grasp offset alone | **0.85 +- 0.01** |
+| per-trial knobs (offset, jaw command, pad force and jaw error at t0) | 0.84 |
+| drone channels, 1.5 s small-lift window | 0.61 +- 0.09 |
+| pad forces, small-lift window | 0.46 +- 0.08 |
+| jaw angles, small-lift window | 0.00 |
+| pad forces / jaw angles, closing window | -0.27 / -0.31 (no information) |
+
+Raw Spearman of the actual offset with the level: rho = -0.87 (p < 1e-10); jaw command 0.21 (p 0.17), pad force at t0 -0.15, jaw error at t0 0.07 (all n.s.).
+
+**The grasp offset also decides lift success in B.** Median actual offset 28.6 mm in held B grasps against 33.7 mm in failed ones; the offset alone separates them with AUC 0.95 (A: 0.63, offsets near 0). The offset is the gravity lever arm along the cylinder axis (B's nominal 30 mm plus the +-3 mm jitter and the drone's placement error); the claw is at its torque limit in B, so a longer lever arm makes the cylinder pivot in the jaws.
+
+**2. Jaw angle as an input for y_success** (SVM, within scenario, A / B; SE about 0.07):
+
+| Input | 0.4 s | 0.6 s | 0.8 s | 1.0 s | 1.5 s |
+|---|---|---|---|---|---|
+| 21 drone channels | 0.63 / 0.47 | 0.56 / 0.47 | 0.62 / 0.85 | 0.69 / 0.99 | 0.84 / 0.98 |
+| FSR, ideal | 0.43 / 0.52 | 0.43 / 0.59 | 0.71 / 0.90 | 0.78 / 0.99 | 0.87 / 0.99 |
+| jaw angles + servo error | 0.43 / 0.60 | 0.44 / 0.57 | 0.70 / 0.94 | 0.77 / 0.99 | 0.85 / 1.00 |
+| servo error only (cmd - angle) | 0.48 / 0.47 | 0.43 / 0.44 | 0.72 / 0.92 | 0.80 / 0.99 | 0.87 / 1.00 |
+| drone + jaw | 0.60 / 0.54 | 0.57 / 0.59 | 0.64 / 0.94 | 0.71 / 1.00 | 0.85 / 0.99 |
+| FSR + jaw | 0.41 / 0.55 | 0.42 / 0.59 | 0.71 / 0.92 | 0.78 / 0.99 | 0.86 / 1.00 |
+
+Closing window: jaw A 0.55 / B 0.52. Servo error at t0: A 0.104 rad (failed) vs 0.111 (held), SD 0.017; B 0.267 vs 0.270, SD 0.012.
+
+**Reading.**
+1. The jaw angle behaves like the pad force: chance before 0.8 s within a scenario, then it detects the slip about as well as the FSR (A 0.70-0.72 at 0.8 s, B 0.92-0.94). It adds nothing on top of the FSR. A servo with position feedback would be a free substitute for the FSR as a slip detector, not an early warning.
+2. What decides the outcome in B (lift and shake) is the grasp offset, the lever arm along the cylinder axis, and neither the pad-force sum nor the jaw angle sees it before slip. This is the "where the object sits in the jaws" quantity from section 19: a sensor that resolves the grasp position along the object (two or more force elements per pad along the cylinder axis, or a camera) is the next candidate, not a better single FSR. The sim already has two pad collisions per jaw at y = +-4 mm (`pad_a`, `pad_b`), so this can be tested by logging them separately.
+3. Stability should be reported within B as stable_level (ordinal), not y_stable.
